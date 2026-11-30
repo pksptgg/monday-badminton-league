@@ -528,7 +528,7 @@ export default function App() {
           <div className="ns-body">
             <div className="ns-main">
               <span className="ns-label"><CalendarDays size={16} />{playDayLabel}</span>
-              <div className="ns-date"><strong>{playDay.getDate()}</strong><div><span className="ns-weekday">{playDayParts.weekday}</span><span className="ns-month">{playDayParts.month} {playDay.getFullYear()}</span></div></div>
+              <div className="ns-date"><div className="ns-cal" role="img" aria-label={`${playDayParts.weekday}, ${playDay.getDate()} ${playDayParts.month} ${playDay.getFullYear()}`}><span className="ns-cal-rings" aria-hidden="true"><i /><i /></span><span className="ns-cal-month" aria-hidden="true">{playDayParts.month}</span><strong className="ns-cal-day" aria-hidden="true">{playDay.getDate()}</strong></div><div><span className="ns-weekday">{playDayParts.weekday}</span><span className="ns-month">{playDay.getFullYear()}</span></div></div>
               <p className="ns-meta">{PLAY_CLOCK} · {sessionVenue}</p>
               <p className="ns-count">{todayMatches.length ? `${todayMatches.length} perlawanan diumumkan` : `${pendingMatches.length} perlawanan belum dimain · main bila team hadir`}</p>
             </div>
