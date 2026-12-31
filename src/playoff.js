@@ -1,6 +1,6 @@
 import { createMatch } from './domain.js';
 
-// Play-off for the top 4: semi-finals 1 v 4 and 2 v 3, then the final
+// Play-off for the top 4: semi-finals 1 v 3 and 2 v 4, then the final
 // (semi-final winners) and the third-place match (semi-final losers).
 // Every play-off match is best of 3 games. Play-off matches live in
 // league.playoff.matches, apart from league.matches, so they never count
@@ -34,8 +34,8 @@ export function createPlayoff(standings, teams) {
     createdAt: new Date().toISOString(),
     seeds,
     matches: [
-      make('SF1', 1, seeds[0], seeds[3]),
-      make('SF2', 2, seeds[1], seeds[2]),
+      make('SF1', 1, seeds[0], seeds[2]),
+      make('SF2', 2, seeds[1], seeds[3]),
       make('F', 1),
       make('T3', 2),
     ],

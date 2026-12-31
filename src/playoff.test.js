@@ -20,7 +20,7 @@ describe('best-of-3 play-off scoring', () => {
     expect(match.status).toBe('live');
     expect(match.winnerId).toBeNull();
     match = winGame(match, 'away');
-    expect(match).toMatchObject({ status: 'completed', winnerId: 'B', gamesWon: { home: 1, away: 2 } });
+    expect(match).toMatchObject({ status: 'completed', winnerId: 'A', gamesWon: { home: 1, away: 2 } });
   });
 
   it('flags match point only on the deciding game, and undo keeps best-of-3', () => {
@@ -43,17 +43,17 @@ describe('best-of-3 play-off scoring', () => {
   it('corrects a result with an optional third game', () => {
     const base = fresh();
     expect(overrideMatch(base, [{ home: 21, away: 10 }, { home: 21, away: 12 }, { home: 0, away: 0 }]).winnerId).toBe('D');
-    expect(overrideMatch(base, [{ home: 21, away: 10 }, { home: 15, away: 21 }, { home: 19, away: 21 }]).winnerId).toBe('B');
+    expect(overrideMatch(base, [{ home: 21, away: 10 }, { home: 15, away: 21 }, { home: 19, away: 21 }]).winnerId).toBe('A');
     expect(() => overrideMatch(base, [{ home: 21, away: 10 }, { home: 15, away: 21 }, { home: 0, away: 0 }])).toThrow();
     expect(() => overrideMatch(base, [{ home: 21, away: 10 }, { home: 21, away: 15 }, { home: 21, away: 19 }])).toThrow();
   });
 });
 
 describe('play-off bracket', () => {
-  it('seeds 1 v 4 and 2 v 3 from the standings', () => {
+  it('seeds 1 v 3 and 2 v 4 from the standings', () => {
     const [sf1, sf2, final, third] = createPlayoff(standings, teams).matches;
-    expect([sf1.homeTeamId, sf1.awayTeamId]).toEqual(['D', 'B']);
-    expect([sf2.homeTeamId, sf2.awayTeamId]).toEqual(['E', 'A']);
+    expect([sf1.homeTeamId, sf1.awayTeamId]).toEqual(['D', 'A']);
+    expect([sf2.homeTeamId, sf2.awayTeamId]).toEqual(['E', 'B']);
     expect(final.homeTeamId).toBeNull();
     expect(third.homeTeamId).toBeNull();
     expect(sf1.homePlayerIds).toEqual(['D1', 'D2']);
@@ -61,20 +61,20 @@ describe('play-off bracket', () => {
 
   it('fills the final and third place from the semi-finals', () => {
     const playoff = createPlayoff(standings, teams);
-    playoff.matches[0] = winGame(winGame(playoff.matches[0], 'away'), 'away'); // B beat D
+    playoff.matches[0] = winGame(winGame(playoff.matches[0], 'away'), 'away'); // A beat D
     let resolved = resolvePlayoff(playoff, teams);
-    expect([resolved[2].homeTeamId, resolved[2].awayTeamId]).toEqual(['B', null]);
+    expect([resolved[2].homeTeamId, resolved[2].awayTeamId]).toEqual(['A', null]);
     playoff.matches[1] = completeSpecial(playoff.matches[1], 'walkover', 'E');
     resolved = resolvePlayoff(playoff, teams);
-    expect([resolved[2].homeTeamId, resolved[2].awayTeamId]).toEqual(['B', 'E']);
-    expect([resolved[3].homeTeamId, resolved[3].awayTeamId]).toEqual(['D', 'A']);
-    expect(resolved[3].awayPlayerIds).toEqual(['A1', 'A2']);
+    expect([resolved[2].homeTeamId, resolved[2].awayTeamId]).toEqual(['A', 'E']);
+    expect([resolved[3].homeTeamId, resolved[3].awayTeamId]).toEqual(['D', 'B']);
+    expect(resolved[3].awayPlayerIds).toEqual(['B1', 'B2']);
   });
 
   it('locks semi-final results once the final starts, and reports the podium', () => {
     const playoff = createPlayoff(standings, teams);
     playoff.matches[0] = completeSpecial(playoff.matches[0], 'walkover', 'D');
-    playoff.matches[1] = completeSpecial(playoff.matches[1], 'walkover', 'A');
+    playoff.matches[1] = completeSpecial(playoff.matches[1], 'walkover', 'B');
     let resolved = resolvePlayoff(playoff, teams);
     expect(canClearSemi(resolved, 'SF1')).toBe(true);
     playoff.matches[2] = winGame(winGame(resolved[2], 'away'), 'away');
@@ -82,6 +82,6 @@ describe('play-off bracket', () => {
     resolved = resolvePlayoff(playoff, teams);
     expect(canClearSemi(resolved, 'SF1')).toBe(false);
     expect(canClearSemi(resolved, 'F')).toBe(true);
-    expect(playoffPodium(resolved)).toEqual({ champion: 'A', runnerUp: 'D', third: 'E' });
+    expect(playoffPodium(resolved)).toEqual({ champion: 'B', runnerUp: 'D', third: 'E' });
   });
 });
